@@ -71,7 +71,14 @@ MIT License
 
 Copyright (c) 2026 LatentFlow contributors
 
-Portions of the baseline and shared layer code: Copyright (c) 2021 THUML @ Tsinghua University ([Time-Series-Library](https://github.com/thuml/Time-Series-Library)).
+## Authors
+
+- Sujato Dutta \[[LinkedIn](https://in.linkedin.com/in/sujato-dutta)\]
+- Chandrajit Bajaj \[[LinkedIn](https://www.linkedin.com/in/chandrajit-bajaj-071792)\]
+
+<!--
+MIT License notice for portions of the baseline and shared layer code:
+Copyright (c) 2021 THUML @ Tsinghua University (Time-Series-Library).
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -90,3 +97,4 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+-->
