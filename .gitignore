@@ -1,0 +1,16 @@
+__pycache__/
+.pytest_cache/
+.venv*/
+/data/
+/results/
+/logs/
+/paper/
+*.pt
+*.tar.gz
+.env
+.env.*
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
