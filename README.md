@@ -54,6 +54,8 @@ python reproduce.py headline --dataset Weather --horizon 720 --seed 42 --model T
 
 The benchmark uses 96 observed steps, horizons of 96, 192, 336, and 720, and up to 2,048 training and 1,024 validation windows per task. Windows are matched across models. The headline comparison uses seed 42; repeated comparisons use seeds 42 through 46.
 
+For the fixed-budget check on a GH200, `python final_checks.py budget` trains LatentFlow with one learning rate and ten epochs in total (four reference, two density, four extension). Use `python final_checks.py budget_report` to pair the seed-42 results with TimePro, and `python profile_budget42.py --data data` to time the selected ten-epoch checkpoints without retraining. The `profile` and `profile_report` modes of `final_checks.py` replay the main AVP, Direct, and LatentFlow checkpoints under the same batch-one GH200 protocol.
+
 ## Repository Layout
 
 | Path | Contents |
@@ -63,6 +65,7 @@ The benchmark uses 96 observed steps, horizons of 96, 192, 336, and 720, and up 
 | `protocol.py`, `run.py` | Data splits, sampling, optimization, scoring, and profiling |
 | `reproduce.py`, `prepare_data.py` | Portable entry points for data verification and training |
 | `report.py`, `reuse_report.py` | Paired comparisons and benchmark tables |
+| `final_checks.py` | Fixed-budget training and isolated serving profiles |
 | `archive/baselines.json` | Reference benchmark scores and profile records for the comparison reports |
 | `vista.sh` | Optional example Slurm launcher for GH200 runs |
 

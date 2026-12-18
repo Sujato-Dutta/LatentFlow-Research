@@ -34,6 +34,22 @@ if [[ "${1:-}" == _worker ]]; then
         exec python -u seed42_efficiency.py --data "${LATENTFLOW_DATA:-data}" \
             --results "${LATENTFLOW_OUTPUT:-results}" --shard "${SLURM_ARRAY_TASK_ID:-0}" --shards "$shards"
     fi
+    if [[ "$phase" == budget_pilot || "$phase" == budget42 || "$phase" == budget_repeats || \
+          "$phase" == serving_replay || "$phase" == serving_report || "$phase" == budget_report || \
+          "$phase" == budget_five_report ]]; then
+        case "$phase" in
+            budget_pilot) mode=budget; settings=(--pilot) ;;
+            budget42) mode=budget; settings=() ;;
+            budget_repeats) mode=budget; settings=(--seeds 43 44 45 46) ;;
+            serving_replay) mode=profile; settings=() ;;
+            serving_report) mode=profile_report; settings=() ;;
+            budget_report) mode=budget_report; settings=() ;;
+            budget_five_report) mode=budget_report; settings=(--seeds 42 43 44 45 46) ;;
+        esac
+        exec python -u final_checks.py "$mode" --data "${LATENTFLOW_DATA:-data}" \
+            --results "${LATENTFLOW_OUTPUT:-results}" --shard "${SLURM_ARRAY_TASK_ID:-0}" \
+            --shards "$shards" "${settings[@]}"
+    fi
     if [[ "$phase" == direct42 || "$phase" == direct42_audit || "$phase" == direct_repeats || "$phase" == direct_report ]]; then
         exec python -u direct_study.py "$phase" --data "${LATENTFLOW_DATA:-data}" \
             --results "${LATENTFLOW_OUTPUT:-results}" --shard "${SLURM_ARRAY_TASK_ID:-0}" --shards "$shards"
@@ -94,5 +110,25 @@ case "${1:-}" in
     direct42_audit) SBATCH_PARTITION=gh-dev submit direct42_audit 1 00:20:00 "${AFTER_OK:-}" ;;
     direct_repeats) submit direct_repeats "${SHARDS:-12}" "${WALLTIME:-02:30:00}" "${AFTER_OK:-}" ;;
     direct_report) SBATCH_PARTITION=gh-dev submit direct_report 1 00:30:00 "${AFTER_OK:-}" ;;
-    *) printf 'Usage: bash vista.sh {seed42_start|headline|repeats|profile42|controls|ablations|reuse_tables|direct42|direct42_audit|direct_repeats|direct_report}\n' >&2; exit 2 ;;
+    final_budget_start)
+        pilot="$(SBATCH_PARTITION=gh-dev submit budget_pilot 1 00:45:00)"
+        echo "budget_pilot=$pilot"
+        budget="$(submit budget42 "${SHARDS:-8}" "${WALLTIME:-04:00:00}" "$pilot")"
+        echo "budget42=$budget"
+        report="$(SBATCH_PARTITION=gh-dev submit budget_report 1 00:15:00 "$budget")"
+        echo "budget_report=$report"
+        ;;
+    final_budget_repeats)
+        budget="$(submit budget_repeats "${SHARDS:-16}" "${WALLTIME:-08:00:00}" "${AFTER_OK:-}")"
+        echo "budget_repeats=$budget"
+        report="$(SBATCH_PARTITION=gh-dev submit budget_five_report 1 00:15:00 "$budget")"
+        echo "budget_five_report=$report"
+        ;;
+    final_profiles)
+        replay="$(submit serving_replay "${SHARDS:-4}" "${WALLTIME:-00:45:00}" "${AFTER_OK:-}")"
+        echo "serving_replay=$replay"
+        report="$(SBATCH_PARTITION=gh-dev submit serving_report 1 00:15:00 "$replay")"
+        echo "serving_report=$report"
+        ;;
+    *) printf 'Usage: bash vista.sh {seed42_start|headline|repeats|profile42|controls|ablations|reuse_tables|direct42|direct42_audit|direct_repeats|direct_report|final_budget_start|final_budget_repeats|final_profiles}\n' >&2; exit 2 ;;
 esac
