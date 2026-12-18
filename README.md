@@ -4,6 +4,8 @@ Official repository for **LatentFlow: Multiscale Variate-Patch Forecasting with 
 
 LatentFlow forecasts all variables in a multivariate series. It learns temporal coordinates from the observed window, forecasts them with shared local variate-patch blocks, and combines their predictions after decoding. The model uses several temporal patch lengths and a complementary bank of linear forecasts. A validation comparison determines whether to use the learned blend or the adaptive variate-patch (AVP) reference alone.
 
+![LatentFlow architecture: separate temporal coordinates are forecast and then combined with linear and reference predictions.](assets/latentflow.png)
+
 ## Setup
 
 Use Python 3.11 or newer. A CPU is sufficient for the smoke test; use a CUDA-compatible PyTorch build and an NVIDIA GPU for benchmark training.
@@ -16,16 +18,15 @@ python -m pip install -r requirements.txt
 
 On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` instead.
 
-### Data
+## Data
 
-Download the processed ETT, Weather, Electricity, and Traffic CSVs from the [Time-Series-Library data collection](https://github.com/thuml/Time-Series-Library#preparation). Keep the relative paths in [`data_manifest.json`](data_manifest.json), with `ETT-small/`, `weather/`, `electricity/`, and `traffic/` under the same directory. The data are distributed by their providers rather than bundled with the code. `prepare_data.py` checks the file hashes and copies the seven inputs into `data/`:
+Download the ETT, Weather, Electricity, and Traffic CSVs from [Time-Series-Library](https://github.com/thuml/Time-Series-Library#prepare-data). Keep the paths shown in [`data_manifest.json`](data_manifest.json). This command verifies the checksums and copies all seven files into `data/`:
 
 ```bash
 python prepare_data.py --from /path/to/benchmark-data
-python prepare_data.py
 ```
 
-To use a shared dataset without copying it, verify it with `python prepare_data.py --data /path/to/benchmark-data` and pass the same `--data` path when running experiments. Keep the CSV bytes unchanged.
+If the CSVs are already under `data/`, run `python prepare_data.py` to verify them in place.
 
 ## Run LatentFlow
 
@@ -41,17 +42,17 @@ The headline task writes its checkpoints and result records under `results/repro
 
 ## Reproduce Comparisons
 
-Use `--model Direct` for direct adaptation, `--model Reference` for AVP alone, or one of `TimePro`, `VPNet`, `xCPD-DLinear`, `DLinear`, `iTransformer`, and `TimeMixer`. Omit `--model` to run all eligible models for that task. For example:
+Run a baseline on the same dataset, horizon, and seed as LatentFlow:
 
 ```bash
-python reproduce.py headline --dataset Weather --horizon 720 --seed 42 --model Direct --device cuda
 python reproduce.py headline --dataset Weather --horizon 720 --seed 42 --model TimePro --device cuda
-python reproduce.py ablations --dataset Weather --horizon 720 --seed 42 --device cuda
 ```
 
-An ablation needs the matching seed-42 LatentFlow headline run in the same output root. Use `--output` to choose a different results directory. `python reproduce.py --help` lists the available experiments and arguments.
+- **Baselines:** `TimePro`, `VPNet`, `xCPD-DLinear`, `DLinear`, `iTransformer`, `TimeMixer`.
+- **Internal controls:** `Reference` (AVP alone) and `Direct` (direct adaptation).
+- Omit `--model` to run all models for that task. To run the `ablations` phase, first complete the matching seed-42 LatentFlow headline run. See `python reproduce.py --help` for options.
 
-The controlled protocol uses 96 observed steps, horizons of 96, 192, 336, and 720, and up to 2,048 training and 1,024 validation windows per task. Sampling is fixed across models and model seeds; all eligible test origins are scored. Checkpoint selection uses validation MSE. Model-specific optimization settings are defined in the runners. The headline comparison uses seed 42; the repeated comparisons use seeds 42 through 46.
+The benchmark uses 96 observed steps, horizons of 96, 192, 336, and 720, and up to 2,048 training and 1,024 validation windows per task. Windows are matched across models. The headline comparison uses seed 42; repeated comparisons use seeds 42 through 46.
 
 ## Repository Layout
 
