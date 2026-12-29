@@ -1,6 +1,6 @@
 # LatentFlow
 
-Official repository for **LatentFlow: Multiscale Variate-Patch Forecasting with Structured Adaptation**.
+Official repository for **LatentFlow: Multiscale Variate-Patch Forecasting with Staged Adaptation**.
 
 LatentFlow forecasts all variables in a multivariate series. It learns temporal coordinates from the observed window, forecasts them with shared local variate-patch blocks, and combines their predictions after decoding. The model uses several temporal patch lengths and a complementary bank of linear forecasts. A validation comparison determines whether to use the learned blend or the adaptive variate-patch (AVP) reference alone.
 
