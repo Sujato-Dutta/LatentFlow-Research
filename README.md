@@ -4,7 +4,7 @@ Official repository for **LatentFlow: Multiscale Variate-Patch Forecasting with 
 
 LatentFlow forecasts all variables in a multivariate series. It learns temporal coordinates from the observed window, forecasts them with shared local variate-patch blocks, and combines their predictions after decoding. The model uses several temporal patch lengths and a complementary bank of linear forecasts. A validation comparison determines when to use the learned blend while keeping the adaptive variate-patch reference as a fallback.
 
-![Method Architecture](latentflow_fig.pdf)
+![Method Architecture](latentflow_fig.png)
 
 ## Setup
 
